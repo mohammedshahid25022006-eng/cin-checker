@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIN and LLPIN checker</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fa;--card:#fff;--ink:#12233d;--mute:#56657c;--line:#d5deea;--blue:#1d4ed8;--good:#11734b;--bad:#b42318;--warn:#8a5a00;--bad-bg:#fdecea}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1626;--card:#152137;--ink:#e8eef8;--mute:#9fb0c9;--line:#2b3b57;--blue:#8ab0ff;--good:#5fd3a2;--bad:#ff9a90;--warn:#f0c36a;--bad-bg:#3a1d22}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 20px;display:grid;gap:24px;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}
+header{grid-column:1/-1}h1{font-size:2rem;line-height:1.2;margin:0 0 4px}header p,.note,.meta,dt,small{color:var(--mute)}header p{margin:0}
+.input{position:sticky;top:16px}
+label{font-weight:600}
+textarea{width:100%;height:320px;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 16px/1.7 'IBM Plex Mono',monospace;resize:vertical;white-space:pre;overflow:auto}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row,#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#csv{margin-left:auto}
+.note{font-size:.875rem}
+#empty{border:2px dashed var(--line);border-radius:12px;padding:40px 24px;text-align:center}
+ul{list-style:none;margin:12px 0;padding:0;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;padding:16px;min-width:0}
+.card.bad{border-left-color:var(--bad)}
+.head{display:flex;justify-content:space-between;font-size:.875rem}.badge{font-weight:600;color:var(--good)}.bad .badge{color:var(--bad)}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.seg{display:flex;flex-direction:column;padding:4px 8px;border-bottom:3px solid var(--blue)}
+.seg b,.raw{font:500 1.05rem 'IBM Plex Mono',monospace;overflow-wrap:anywhere}.seg small{font-size:.75rem}
+.seg.wrong{border-color:var(--bad);background:var(--bad-bg)}.raw{margin:12px 0}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}dt{font-size:.8rem}dd{margin:0;font-weight:600}
+.err,.warn{margin:8px 0 0;color:var(--bad)}.warn{color:var(--warn)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:20px 14px}.input{position:static}textarea{height:200px}h1{font-size:1.6rem}#csv{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>CIN and LLPIN checker</h1><p>Paste company or LLP numbers and see what each one means.</p></header>
+<section class="input">
+<label for="input">Numbers, one per line</label>
+<textarea id="input" spellcheck="false" autocapitalize="characters" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
+<div class="row"><button id="example">Try an example</button><button id="clear">Clear</button></div>
+<p class="note" id="limit" role="status"></p>
+<p class="note">Everything is checked in your browser; your list is not uploaded. “Valid” means the format is correct, not that the company exists. Confirm on the MCA record.</p>
+</section>
+<section aria-label="Results">
+<div id="empty"><strong>Your results will appear here</strong><br>Paste a list, or press “Try an example”.</div>
+<div id="bar" hidden><button data-filter="all"></button><button data-filter="valid"></button><button data-filter="invalid"></button><button id="csv">Download CSV</button></div>
+<ul id="list"></ul>
+<p id="none" hidden>No numbers match this filter.</p>
+<button id="more" hidden>Show more</button>
+</section>
+</main>
+<script src="cin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
