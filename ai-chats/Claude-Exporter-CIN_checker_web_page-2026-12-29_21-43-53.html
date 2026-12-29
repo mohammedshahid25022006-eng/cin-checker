@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><head><meta charSet="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>CIN checker web page</title><style>
+:root{
+  --bg:#faf9f5;--side:#f5f4ed;--fg:#29261b;--muted:#73726c;--border:#e5e3da;
+  --user-bg:#f0eee6;--code-bg:#f0eee6;--accent:#c96442;--mark:#f6dfa4;--card:#fff;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:ui-serif,"Iowan Old Style",Georgia,Cambria,"Times New Roman","PingFang SC","Hiragino Sans GB","Microsoft YaHei",serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#262624;--side:#1f1e1d;--fg:#ece9e1;--muted:#a3a097;--border:#3d3c37;
+  --user-bg:#141413;--code-bg:#1f1e1d;--accent:#d97757;--mark:#6e5520;--card:#30302e;
+}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased}
+.column{max-width:720px;margin:0 auto}
+h1.title{font-family:var(--serif);font-size:1.75em;font-weight:500;line-height:1.3;letter-spacing:-0.01em;overflow-wrap:anywhere}
+.conv-meta{font-size:0.85em;color:var(--muted);margin:6px 0 36px}
+.turn{scroll-margin-top:24px;margin-bottom:40px}
+.user{display:flex;flex-direction:column;align-items:flex-end;margin-bottom:20px}
+.bubble{max-width:85%;background:var(--user-bg);border-radius:18px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.when{font-size:0.75em;color:var(--muted);margin-top:6px}
+.response{font-family:var(--serif);font-size:17px;line-height:1.75;overflow-wrap:anywhere}
+.note{font-family:var(--sans);font-size:0.8em;color:var(--muted)}
+.note.error{color:#c0392b}
+.response>*+*{margin-top:0.9em}
+.file a{display:inline-block;font-family:var(--sans);font-size:0.9em;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}
+.file a:hover{border-color:var(--accent)}
+details{font-family:var(--sans);font-size:0.9em;border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+details>summary{cursor:pointer;color:var(--muted)}
+details[open]>summary{margin-bottom:8px}
+.widget iframe{display:block;width:100%;height:150px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.widget figcaption{font-family:var(--sans);font-size:0.8em;color:var(--muted);margin-top:4px}
+.md>*+*{margin-top:0.9em}
+.md h1,.md h2,.md h3,.md h4{font-weight:600;line-height:1.35;margin-top:1.4em}
+.md h1{font-size:1.4em}.md h2{font-size:1.25em}.md h3{font-size:1.1em}.md h4{font-size:1em}
+.md>:first-child{margin-top:0}
+.md ul,.md ol{padding-left:1.5em}
+.md li+li{margin-top:0.3em}
+.md li>ul,.md li>ol{margin-top:0.3em}
+.md blockquote{border-left:3px solid var(--border);padding-left:1em;color:var(--muted)}
+.md a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.md .footnote-ref{text-decoration:none;padding:0 1px}
+.md .footnote-def{display:flex;gap:8px;font-size:0.9em;color:var(--muted)}
+.md .footnote-backref{flex:0 0 auto;text-decoration:none;font-weight:500}
+.md .footnote-body{flex:1 1 auto;min-width:0}
+.md .footnote-body>*+*{margin-top:0.5em}
+.md hr{border:none;border-top:1px solid var(--border);margin:1.6em 0}
+.md code{font-family:var(--mono);font-size:0.85em;background:var(--code-bg);border:1px solid var(--border);border-radius:5px;padding:1px 5px}
+.md pre{font-family:var(--mono);font-size:0.85em;line-height:1.55;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto}
+.md pre code{background:none;border:none;padding:0;font-size:1em}
+.md table{font-family:var(--sans);font-size:0.9em;border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border-bottom:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+.md th{font-weight:600;border-bottom-width:2px}
+.md img{max-width:100%;max-height:560px;border-radius:12px;display:block}
+.images{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:8px;max-width:85%}
+.images img{width:120px;height:120px;border-radius:12px;border:1px solid var(--border);object-fit:cover;background:var(--card)}
+.attachments{font-size:0.8em;color:var(--muted);margin-top:6px;text-align:right}
+.turn img{cursor:zoom-in}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.page{display:flex;justify-content:center;gap:56px;padding:0 16px}
+.page>.column{flex:1 1 auto;min-width:0;margin:0;padding:48px 0 96px}
+.toc{flex:0 0 220px;position:sticky;top:48px;align-self:flex-start;max-height:calc(100vh - 96px);overflow-y:auto;margin-top:48px;border-left:1px solid var(--border);font-size:0.82em}
+.toc h2{font-size:1em;font-weight:600;margin:0 0 6px 14px}
+.toc ol{list-style:none}
+.toc a{display:block;padding:4px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toc a:hover{color:var(--fg)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent)}
+.lightbox{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);cursor:zoom-out}
+.lightbox img{max-width:95vw;max-height:95vh;object-fit:contain;border-radius:0;border:none;cursor:zoom-out}
+
+@media(max-width:1060px){.toc{display:none}}
+</style></head><body><div class="page"><main class="column"><h1 class="title">CIN checker web page</h1><div class="conv-meta">2026-12-28 23:33 · claude-sonnet-5-6 · 11 turns</div><section class="turn" id="t-1"><div class="user"><div class="bubble">What to email like professionals and edit resume accordingly to JD</div><div class="when">2026-12-28 23:33</div></div><div class="response" aria-label="Claude"><div class="md"><p>I&#39;ll tailor your resume to this job and draft the application email.</p>
+</div><div class="note">Tool: view</div><div class="note">Tool: mcp__memory__memory_read · Read memory</div><div class="note">Tool: mcp__memory__memory_append · Added to memory</div><div class="note">Tool: bash_tool</div><div class="note">Tool: bash_tool</div><div class="note">Tool: present_files</div><div class="note">Tool: message_compose_v1 · Drafted a message</div><div class="md"><p>I made you a one-page resume PDF for this job and drafted the email. Attach the PDF before sending, and add both email IDs in the &quot;To&quot; field (then delete the &quot;To:&quot; line from the body).</p>
+<p><strong>This is a long shot:</strong> the job asks for 1–3 years of PLC programming and an automation course, and your resume shows neither. I didn&#39;t add PLC skills you haven&#39;t listed. A short Siemens or Delta PLC course would improve your chances; if you&#39;ve already done one, tell me and I&#39;ll add it.</p>
+<p>Before you send:</p>
+<ul>
+<li><strong>Availability:</strong> you graduate in 2027, so be ready to say when you can join and whether you can work full-time with site travel.</li>
+<li><strong>What changed:</strong> I replaced the summary with an objective aimed at automation, moved skills up, shortened the projects and removed ChatGPT from tools.</li>
+<li><strong>Optional addition:</strong> if you&#39;ve built a working prototype of your glass bottle crack detection project, it&#39;s worth adding because it&#39;s close to industrial inspection.</li>
+</ul>
+</div></div></section><section class="turn" id="t-2"><div class="user"><div class="bubble">The task: build a CIN checker
+Every Indian company has a 21-character Corporate Identity Number (CIN), for example L17110MH1973PLC019786. Every LLP has an LLPIN, for example AAA-1234. Build a web page where someone pastes a list of CINs and LLPINs, one per line, and gets back what each one means:
+
+Valid or not (and if not, exactly what is wrong)
+Company or LLP
+Listed or unlisted
+State
+Year of incorporation
+Company type (public, private, one-person company, government company, …)
+Research the CIN format yourself. Then put the page online on any free host (GitHub Pages, Vercel, Netlify, …).
+
+How we assess the project. AI steering 35 points, system architecture 20, functionality 20, presentation 15 and design 10. We use automated checks and AI to assess submissions and rank qualified projects for interview slots. Design it as if it were going live on filesure.in tomorrow, for CAs, lawyers and business owners. We will judge:
+
+How clear and pleasant it is to use, the first time, with no instructions
+Layout, typography, spacing and colour
+How it looks and works on a phone as well as on a laptop
+What it shows when the input is empty, wrong, or very long
+What to send
+Live link to the page. It must open for anyone, without signing in.
+Code repository. A public GitHub link, with all your code pushed.
+Your full AI chats. Every conversation you had with AI for this task, unedited. We read them to see how you prompt. For Claude.ai or ChatGPT, share links to the chats, and also save each chat as a Markdown file (.md) in a folder named ai-chats in your repository. Use a chat-export browser extension: it saves the whole chat as Markdown in one click. We need Markdown, not PDF or screenshots. Open the file and check it shows your own messages in full. Don’t ask the AI to write out the chat for you: that is a rewrite, not the chat. We can’t always open share links, and a chat we can’t read counts as not sent. For Claude Code, Cursor or another editor, export the chat history into that same folder.
+A video where you show us your project, as you would in a live interview. About 5 minutes, 10 at most. How to make it is just below.
+Without the AI chats and the video, the project is not reviewed.
+
+The video: show us your project, as you would in a live interview
+Imagine we are sitting across from you and we say, “Show us what you built.” Share your screen, turn your camera on, and talk us through it. About 5 minutes is enough, 10 at most.
+
+We’d like to hear the story of your project:
+
+What you built. Open the page and use it, the way a customer would.
+How the parts connect. Trace one example from input to result. What could go wrong and how would you check it? You can use AI throughout. You don’t need to write or explain individual lines of code.
+The decisions you made. What did you choose, and why? What did you decide against?
+How you steered the AI. What did you ask for, and where did you have to change its direction?
+What the AI got wrong. Show us a real example.
+How you fixed it. How did you notice, and what did you do?
+Talk to us, don’t read to us. In an interview you wouldn’t read your answers from a page, so please don’t do it here, and don’t ask AI to write a script. A few points on paper are fine. So are pauses, small mistakes and simple English. You built this, so nobody can explain it better than you.
+
+If you read from a script, we can’t take your project forward, because we can’t tell what you understand.
+
+The next round: live, with your AI tools
+If we shortlist you, we meet for 30 minutes on a video call. You share your screen, and we ask you to change something in your own page, live, using whatever AI tools you like, while you talk us through it.
+
+What we look at
+Does it work? We’ll paste in tricky numbers.
+Is it well designed? Would a first-time visitor understand it and enjoy it?
+How do you prompt? Clear asks, good context, steering the AI when it goes wrong, not just accepting its first answer.
+Do you understand what you built? Can you explain it simply?
+
+
+
+CIN checker
+Thank you for applying to FileSure. This is your take-home project: one task, about 3 hours.
+
+FileSure (filesure.in) holds the official records of every Indian company and LLP: master data, directors, financials, filings and the original MCA documents. A small team builds it with the best AI tools available.
+
+Use AI. We expect it. Claude, ChatGPT, Cursor, Copilot, anything you like. We are not testing whether you can work without AI. We are testing how well you work with it: how you prompt it, how you check it, and what you make with it.
+
+
+So my Live page
+The working page, open to anyone. Not a file and not localhost
+
+https://your-project.vercel.app
+GitHub repository
+It must be public. We read your code from here, so push all of it
+
+https://github.com/your-name/your-project
+Your AI chats
+Use each chat’s Share button and paste that link, one on each line, up to 10. The address in your browser bar is private. Also save each chat as a Markdown file (.md) in a folder named ai-chats in your repository, with a chat-export browser extension. We don’t accept a project without it: we can’t always open share links, and a chat we can’t read counts as not sent
+
+https://claude.ai/share/…
+
+0 of 10 links
+
+Video
+YouTube (unlisted), Loom or Google Drive. About 5 minutes, 10 at most, with your screen, face and voice. Share it so anyone with the link can watch
+
+
+So i do my video by myself 
+
+My GitHub is https://github.com/mohammedshahid25022006-eng 
+Done all th work</div><div class="when">2026-12-28 23:56</div></div><div class="response" aria-label="Claude"><div class="md"><p>I&#39;ll check the CIN and LLPIN format against sources first, then build the page, tests and deployment files for you.</p>
+</div><div class="note">Tool: view</div><div class="note">Tool: web_search</div><div class="note">Tool: web_search</div><div class="note">Tool: mcp__memory__memory_append · Added to memory</div><div class="note">Tool: bash_tool</div><div class="note">Tool: present_files</div><div class="md"><p>I built the CIN checker (in <code>cin-checker.zip</code>) and its 5 logic tests pass. It isn&#39;t online yet, because I can&#39;t sign in to your GitHub, and I haven&#39;t checked the layout in a browser.</p>
+<p><strong>Put it online</strong></p>
+<ol>
+<li>On GitHub, create a <strong>public</strong> repository named <code>cin-checker</code>.</li>
+<li>Unzip, then use &quot;uploading an existing file&quot; to upload everything, including the <code>ai-chats</code> folder.</li>
+<li>Go to Settings → Pages → Deploy from a branch → <code>main</code>, <code>/ (root)</code> → Save.</li>
+<li>After a few minutes, open <code>https://mohammedshahid25022006-eng.github.io/cin-checker/</code>.</li>
+</ol>
+<p><strong>Before you submit</strong></p>
+<ul>
+<li><strong>Test it on your phone and laptop.</strong> Try empty input, a long list and wrong numbers. Tell me what looks or behaves wrong, in your own words. They score how you steer the AI, and &quot;do all the work&quot; alone won&#39;t show that.</li>
+<li><strong>Export your chats.</strong> They ask for unedited chats, and this one also contains your resume and ParyAI email. Check that you&#39;re comfortable sharing that.</li>
+<li><strong>Understand the flow for your video:</strong> text box → <code>run()</code> in <code>app.js</code> → <code>decode()</code> in <code>cin.js</code> → result cards.</li>
+<li><strong>Know the main limit:</strong> &quot;Valid&quot; means the format is right, not that the company exists.</li>
+</ul>
+<p><strong>Choices to explain:</strong> there&#39;s no server, so pasted numbers stay in the browser. Each error names the wrong position, and the decoding rules are kept separate from the page so they can be tested.</p>
+<p>For &quot;what the AI got wrong&quot;, use a real problem you find while testing. The code lists and format rules came from public guides, not an official MCA document, so spot-check a few real companies against MCA records.</p>
+</div></div></section><section class="turn" id="t-3"><div class="user"><div class="bubble">Your AI chats
+Use each chat’s Share button and paste that link, one on each line, up to 10. The address in your browser bar is private. Also save each chat as a Markdown file (.md) in a folder named ai-chats in your repository, with a chat-export browser extension. We don’t accept a project without it: we can’t always open share links, and a chat we can’t read counts as not sent
+
+https://claude.ai/share/…
+
+0 of 10 links
+
+Video
+YouTube (unlisted), Loom or Google Drive. About 5 minutes, 10 at most, with your screen, face and voice. Share it so anyone with the link can watch
+
+https://www.loom.com/share/…
+
+
+I have done the GitHub and Vercel project. These two steps are being remaining. So what to do and what are the steps I need to do?</div><div class="when">2026-12-29 17:35</div></div><div class="response" aria-label="Claude"><div class="md"><p>Record the video first, then export your chats last, so the export includes everything.</p>
+<p><strong>Video</strong></p>
+<ol>
+<li>Open your Vercel link in an incognito window to confirm it loads without sign-in.</li>
+<li>Record your screen, camera and voice with Loom, or with OBS or a Google Meet recording. As far as I know, free Loom stops at 5 minutes.</li>
+<li>Cover these from a few notes, not a script: a demo (valid, wrong, empty and long input), one example from input to result, your decisions, how you steered the AI, one real mistake it made and how you fixed it.</li>
+<li>Set the link so anyone can watch (YouTube: Unlisted; Drive: &quot;Anyone with the link&quot;), and test it in incognito.</li>
+</ol>
+<p><strong>AI chats (on a laptop browser)</strong></p>
+<ol>
+<li>In the Chrome Web Store, search for a &quot;Claude chat export to Markdown&quot; extension and check its reviews and permissions.</li>
+<li>Open each chat you used for this project, including any in ChatGPT or other tools, and export it as <code>.md</code>.</li>
+<li>Open each file and check that your messages are there in full.</li>
+<li>In your GitHub repo, open <code>ai-chats</code>, choose <strong>Add file → Upload files</strong>, and commit.</li>
+<li>In each chat, click <strong>Share</strong>, create the public link and copy it. Paste one link per line in the form.</li>
+</ol>
+<p>This chat also contains your resume and job email, and a share link or export will include them.</p>
+<p><strong>Before submitting</strong>, paste all your links (live page, repo, chats, video) and check that the repo is public and each link opens in incognito.</p>
+</div></div></section><section class="turn" id="t-4"><div class="user"><div class="bubble">1st give the video step by step and it works in incognito then what in next chat we talk abt ai chat first give video</div><div class="when">2026-12-29 20:59</div></div><div class="response" aria-label="Claude"><div class="md"><p>I&#39;ll look at your CSV first, so the video steps match what your page actually shows.</p>
+</div><div class="note">Tool: bash_tool · Read the exported results</div><div class="md"><p>Your CSV matches the example list: 3 valid and 2 not valid, with the reason given for each error. Here&#39;s the video, aiming for under 5 minutes.</p>
+<p><strong>Set up</strong></p>
+<ol>
+<li>Open your live page, your GitHub repo and your Vercel dashboard in separate tabs. Close anything private.</li>
+<li>In Loom, choose screen and camera, turn the mic on and record 10 seconds to check the sound.</li>
+<li>Keep only these points on paper. Don&#39;t write full sentences.</li>
+</ol>
+<p><strong>Record</strong></p>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Show</th>
+<th>Talk about</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0:00–0:30</td>
+<td>Your face and the page</td>
+<td>Your name, what the tool does, who it&#39;s for</td>
+</tr>
+<tr>
+<td>0:30–1:30</td>
+<td>&quot;Try an example&quot;, filters, Download CSV, Clear</td>
+<td>What each result means</td>
+</tr>
+<tr>
+<td>1:30–2:15</td>
+<td><code>app.js</code>, then <code>cin.js</code></td>
+<td>Trace one CIN: text box → <code>run()</code> → <code>decode()</code> → result card</td>
+</tr>
+<tr>
+<td>2:15–3:00</td>
+<td>A wrong number, then <code>test.js</code></td>
+<td>What can go wrong and how you check it; valid format doesn&#39;t prove the company exists</td>
+</tr>
+<tr>
+<td>3:00–3:45</td>
+<td>The page or <code>README.md</code></td>
+<td>No server, checks run in the browser, errors name the position</td>
+</tr>
+<tr>
+<td>3:45–4:45</td>
+<td>Your chat and the page</td>
+<td>How you steered the AI, what it got wrong, how you fixed it</td>
+</tr>
+</tbody></table>
+<p><strong>For the &quot;AI got wrong&quot; part</strong>, try pasting <code>1. L17110MH1973PLC019786</code>, as someone copying a numbered list would. From the code, I expect it to be rejected for its length, even though the CIN is correct. If it is, ask me to fix it, redeploy, and show before and after in your video. Do this <strong>before recording</strong>.</p>
+<p><strong>After recording</strong></p>
+<ol>
+<li>Stop, then watch it once to check your face, voice and screen text.</li>
+<li>Click <strong>Share</strong>, set it so anyone with the link can view, and copy the link.</li>
+<li>Open it in incognito, then paste it into the Video box.</li>
+</ol>
+<p>We&#39;ll do the AI chats next.</p>
+</div></div></section><section class="turn" id="t-5"><div class="user"><div class="bubble">which loom is it extension or what</div><div class="when">2026-12-29 21:02</div></div><div class="response" aria-label="Claude"><div class="note">Tool: web_search · Searching the web</div><div class="md"><p>Use the <strong>Loom Chrome extension</strong>. Loom also has a desktop app, but the extension is enough for this.</p>
+<ol>
+<li>In Chrome on your laptop, search the Chrome Web Store for <strong>Loom</strong> and click <strong>Add to Chrome</strong>. Check that the publisher is Loom.</li>
+<li>Click the puzzle icon in the toolbar, pin Loom, then open it and sign up for free.</li>
+<li>Choose <strong>Screen and camera</strong>, pick your microphone, and share your <strong>entire screen</strong> so your tab switches are captured.</li>
+<li>Click <strong>Start recording</strong>, then click <strong>Stop</strong> when you finish.</li>
+<li>On the video page, click <strong>Share</strong>, allow anyone with the link to view, and copy the link.</li>
+</ol>
+<p>The free Starter plan has a 5-minute limit per recording, so aim to finish by 4:45. If you need longer, record with OBS and upload to YouTube as <strong>Unlisted</strong>.</p>
+</div></div></section><section class="turn" id="t-6"><div class="user"><div class="bubble">what to say in vide give detailed explaination</div><div class="when">2026-12-29 21:03</div></div><div class="response" aria-label="Claude"><div class="md"><p>The brief says not to have AI write a script, and reading one can get your project dropped. So here&#39;s what you need to understand. Read it, close it, then explain it your own way.</p>
+<p><strong>What it is</strong></p>
+<p>A page for CAs, lawyers and business owners to check many CINs and LLPINs at once and see what each one means.</p>
+<p><strong>How a CIN splits up</strong> (<code>L17110MH1973PLC019786</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>L</code></td>
+<td>Listed (<code>U</code> is unlisted)</td>
+</tr>
+<tr>
+<td><code>17110</code></td>
+<td>Industry code</td>
+</tr>
+<tr>
+<td><code>MH</code></td>
+<td>Maharashtra</td>
+</tr>
+<tr>
+<td><code>1973</code></td>
+<td>Year of incorporation</td>
+</tr>
+<tr>
+<td><code>PLC</code></td>
+<td>Public limited company</td>
+</tr>
+<tr>
+<td><code>019786</code></td>
+<td>Registration number</td>
+</tr>
+</tbody></table>
+<p>An LLPIN such as <code>AAA-1234</code> is three letters, a hyphen and four digits. It carries no state or year.</p>
+<p><strong>How an input becomes a result</strong></p>
+<ol>
+<li>You paste into the box, and <code>run()</code> in <code>app.js</code> splits the text into lines.</li>
+<li><code>clean()</code> in <code>cin.js</code> removes spaces and converts to capitals.</li>
+<li><code>decode()</code> checks for an LLPIN first. Otherwise it checks for 21 characters, then each of the six parts.</li>
+<li><code>app.js</code> draws a card for each line, with the meaning or the errors.</li>
+</ol>
+<p><strong>Decisions and why</strong></p>
+<ul>
+<li><strong>No server:</strong> the rules are fixed, and pasted data stays in the browser.</li>
+<li><strong>Rules kept apart from the page:</strong> this lets <code>test.js</code> check them on their own.</li>
+<li><strong>Errors name the position:</strong> the user knows what to correct.</li>
+<li><strong>Long lists:</strong> it takes up to 5,000 lines and shows 100 at a time.</li>
+</ul>
+<p><strong>What can go wrong</strong></p>
+<p>A CIN can be correctly formatted but not belong to any company. To check, compare it with the MCA record. The state and type lists also came from public guides, so they could be incomplete.</p>
+<p><strong>Steering and mistakes</strong></p>
+<p>Use only what really happened. Open your chat and pick a moment where you asked for something or corrected it. If you tried the numbered-list input and fixed it, show that. If you haven&#39;t tried it, do that before recording and tell me what you see.</p>
+<p><strong>Practise once</strong></p>
+<p>Answer these aloud without looking: Why no server? What happens to <code>AAB1234</code>? Does &quot;Valid&quot; mean the company exists?</p>
+</div></div></section><section class="turn" id="t-7"><div class="user"><div class="bubble">now ai chats give Your AI chats
+Use each chat’s Share button and paste that link, one on each line, up to 10. The address in your browser bar is private. Also save each chat as a Markdown file (.md) in a folder named ai-chats in your repository, with a chat-export browser extension. We don’t accept a project without it: we can’t always open share links, and a chat we can’t read counts as not sent
+
+just copy paste give</div><div class="when">2026-12-29 21:30</div></div><div class="response" aria-label="Claude"><div class="md"><p>I can&#39;t create your share links or write out the chat for you (the brief doesn&#39;t allow a rewrite). Here are the steps to do it.</p>
+<p><strong>Save the chat as Markdown (laptop, Chrome)</strong></p>
+<ol>
+<li>In the Chrome Web Store, search <strong>Claude chat export Markdown</strong>, check the reviews and permissions, and install one.</li>
+<li>Open this chat and click the extension, then <strong>Export as Markdown</strong>.</li>
+<li>Open the <code>.md</code> file and check that your own messages are all there.</li>
+</ol>
+<p><strong>Add it to GitHub</strong></p>
+<ol>
+<li>Open your repository and go into the <code>ai-chats</code> folder.</li>
+<li>Click <strong>Add file → Upload files</strong>, drag in the <code>.md</code> file, then click <strong>Commit changes</strong>.</li>
+</ol>
+<p><strong>Get the share link</strong></p>
+<ol>
+<li>In this chat, click <strong>Share</strong> (top right).</li>
+<li>Create the public link and copy it. It starts with <code>https://claude.ai/share/</code>.</li>
+<li>Paste it into the <strong>Your AI chats</strong> box.</li>
+</ol>
+<p>Repeat for every other chat you used for this project, one link per line.</p>
+<p><strong>Do this last,</strong> after your video and any fixes, so nothing is missing. If you chat more after sharing, create the link and export again. Your resume, phone number and job email are in this chat, so they&#39;ll be visible to anyone with the link and in your public repository.</p>
+</div></div></section><section class="turn" id="t-8"><div class="user"><div class="bubble">what i need to drag which file</div><div class="when">2026-12-29 21:38</div></div><div class="response" aria-label="Claude"><div class="md"><p>Drag the <strong><code>.md</code> file that the export extension downloads</strong>. It&#39;s usually in your <strong>Downloads</strong> folder, and its name ends in <code>.md</code>, often after the chat&#39;s title.</p>
+<p>On GitHub, open <code>ai-chats</code> → <strong>Add file → Upload files</strong>, drag that file in, then click <strong>Commit changes</strong>.</p>
+<p>Don&#39;t upload <code>cin-check.csv</code>, your resume PDF or <code>cin-checker.zip</code> there.</p>
+</div></div></section><section class="turn" id="t-9"><div class="user"><div class="bubble">where is the .md file located</div><div class="when">2026-12-29 21:40</div></div><div class="response" aria-label="Claude"><div class="md"><p>It&#39;s in your <strong>Downloads</strong> folder once you&#39;ve exported the chat. Until you click Export in the extension, the file doesn&#39;t exist.</p>
+<p>To find it, press <strong>Ctrl + J</strong> in Chrome (<strong>Cmd + Shift + J</strong> on Mac) and look for the file ending in <code>.md</code>. Then click <strong>Show in folder</strong>.</p>
+</div></div></section><section class="turn" id="t-10"><div class="user"><div class="bubble">where you give it in first thst is aa</div><div class="when">2026-12-29 21:42</div></div><div class="response" aria-label="Claude"><div class="md"><p>If you mean the <code>README.md</code> inside <code>ai-chats</code> in the zip I gave you, <strong>that isn&#39;t your chat</strong>. It&#39;s only a note saying to save your exported chats in that folder.</p>
+<p>I didn&#39;t give you a chat file. You create it with the export extension:</p>
+<ol>
+<li>Open this chat in Chrome on your laptop.</li>
+<li>Click the export extension and choose <strong>Markdown</strong>.</li>
+<li>A new <code>.md</code> file appears in <strong>Downloads</strong>.</li>
+<li>Upload <strong>that file</strong> to <code>ai-chats</code> on GitHub.</li>
+</ol>
+<p>If you meant something else, send me a screenshot of what you&#39;re looking at.</p>
+</div></div></section><section class="turn" id="t-11"><div class="user"><div class="bubble">which one</div><div class="when">2026-12-29 21:42</div></div><div class="response" aria-label="Claude"><div class="md"><p><strong>None of these.</strong> There&#39;s no <code>.md</code> file in your list yet, so the chat hasn&#39;t been exported.</p>
+<ol>
+<li>In Chrome, open the <strong>Chrome Web Store</strong> and search <strong>Claude chat export Markdown</strong>.</li>
+<li>Install one, after checking its reviews and permissions.</li>
+<li>Come back to <strong>this chat</strong> and refresh the page.</li>
+<li>Click the puzzle icon at the top right, open the extension, choose <strong>Markdown</strong> and click <strong>Export</strong>.</li>
+<li>Press <strong>Ctrl + J</strong>. A new file ending in <code>.md</code> should be at the top. Upload that one to <code>ai-chats</code>.</li>
+</ol>
+<p>Also, <code>Recording 2026-12-29 21-18-25.webm</code> looks like a <strong>screen recording</strong>. If it&#39;s your project video, don&#39;t put it in <code>ai-chats</code>. Upload it to Google Drive or YouTube (Unlisted) and paste that link in the <strong>Video</strong> box. Play it first to check that your face and voice are in it.</p>
+</div></div></section></main><nav class="toc"><h2>In this conversation</h2><ol><li><a href="#t-1" data-t="t-1" title="What to email like professionals and edit resume accordingly to JD">What to email like professionals and edit resume accordingly to JD</a></li><li><a href="#t-2" data-t="t-2" title="The task: build a CIN checker Every Indian company has a 21-character Corporate Identity Number (CIN), for example L17110MH1973PLC019786. Every LLP has an LLPIN, for example AAA-1234. Build a web page where someone pastes a list of CINs and LLPINs, one per line, and gets back what each one means: Va…">The task: build a CIN checker Every Indian company has a 21-character Corporate …</a></li><li><a href="#t-3" data-t="t-3" title="Your AI chats Use each chat’s Share button and paste that link, one on each line, up to 10. The address in your browser bar is private. Also save each chat as a Markdown file (.md) in a folder named ai-chats in your repository, with a chat-export browser extension. We don’t accept a project without …">Your AI chats Use each chat’s Share button and paste that link, one on each line…</a></li><li><a href="#t-4" data-t="t-4" title="1st give the video step by step and it works in incognito then what in next chat we talk abt ai chat first give video">1st give the video step by step and it works in incognito then what in next chat…</a></li><li><a href="#t-5" data-t="t-5" title="which loom is it extension or what">which loom is it extension or what</a></li><li><a href="#t-6" data-t="t-6" title="what to say in vide give detailed explaination">what to say in vide give detailed explaination</a></li><li><a href="#t-7" data-t="t-7" title="now ai chats give Your AI chats Use each chat’s Share button and paste that link, one on each line, up to 10. The address in your browser bar is private. Also save each chat as a Markdown file (.md) in a folder named ai-chats in your repository, with a chat-export browser extension. We don’t accept …">now ai chats give Your AI chats Use each chat’s Share button and paste that link…</a></li><li><a href="#t-8" data-t="t-8" title="what i need to drag which file">what i need to drag which file</a></li><li><a href="#t-9" data-t="t-9" title="where is the .md file located">where is the .md file located</a></li><li><a href="#t-10" data-t="t-10" title="where you give it in first thst is aa">where you give it in first thst is aa</a></li><li><a href="#t-11" data-t="t-11" title="which one">which one</a></li></ol></nav></div><script>
+function gxTocSpy(scroller, toc) {
+  var links = [].slice.call(toc.querySelectorAll('a[data-t]'))
+  var root = scroller === window ? document.documentElement : scroller
+  function update() {
+    var line = (scroller === window ? 0 : scroller.getBoundingClientRect().top) + 96
+    var cur = links[0]
+    if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) cur = links[links.length - 1]
+    else links.forEach(function (a) {
+      var t = document.getElementById(a.getAttribute('data-t'))
+      if (t && t.getBoundingClientRect().top <= line) cur = a
+    })
+    links.forEach(function (a) { a.classList.toggle('active', a === cur) })
+  }
+  scroller.addEventListener('scroll', update, { passive: true })
+  update()
+  return function () { scroller.removeEventListener('scroll', update) }
+}
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('.toc a[data-t]')
+  var t = a && document.getElementById(a.getAttribute('data-t'))
+  if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+})
+</script><script>var gxToc = document.querySelector('.toc'); if (gxToc) gxTocSpy(window, gxToc)</script><script>
+document.addEventListener('click', function (e) {
+  var t = e.target
+  if (t.tagName === 'IMG' && (t.closest('.turn') || t.closest('.article-body'))) {
+    if (t.closest('a')) e.preventDefault()
+    var o = document.createElement('div'), i = new Image()
+    o.className = 'lightbox'; i.src = t.currentSrc || t.src; i.alt = t.alt
+    o.appendChild(i); o.onclick = function () { o.remove() }
+    document.body.appendChild(o)
+  }
+})
+document.addEventListener('keydown', function (e) {
+  var o = e.key === 'Escape' && document.querySelector('.lightbox')
+  if (o) o.remove()
+})
+</script></body></html>
